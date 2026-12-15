@@ -457,9 +457,29 @@ function limparUsuarioForm(){
 }
 
 async function carregar(){
- const {data,error}=await supabaseClient.from('processos').select('*').order('data',{ascending:false}).order('created_at',{ascending:false});
- if(error){alert(error.message);return}
- processes=data||[];
+ // Busca todos os processos em páginas para não parar no limite padrão de 1.000 linhas do Supabase.
+ const pageSize=1000;
+ let todos=[];
+ let inicio=0;
+
+ while(true){
+   const {data,error}=await supabaseClient
+     .from('processos')
+     .select('*')
+     .order('data',{ascending:false})
+     .order('created_at',{ascending:false})
+     .range(inicio,inicio+pageSize-1);
+
+   if(error){alert(error.message);return}
+
+   const lote=data||[];
+   todos=todos.concat(lote);
+
+   if(lote.length<pageSize) break;
+   inicio+=pageSize;
+ }
+
+ processes=todos;
 
  const ids=[...new Set(processes.flatMap(p=>[p.created_by,p.updated_by]).filter(Boolean))];
  if(ids.length){
@@ -490,7 +510,7 @@ function render(){
    (!busca || (p.parceiro||'').toLowerCase().includes(busca)||(p.cliente||'').toLowerCase().includes(busca)) &&
    (st
      ? normalizarStatus(p.status)===normalizarStatus(st)
-     : !normalizarStatus(p.status).startsWith('concluido')) &&
+     : normalizarStatus(p.status)!=='concluido') &&
    (!ini||p.data>=ini) &&
    (!fim||p.data<=fim)
  );
