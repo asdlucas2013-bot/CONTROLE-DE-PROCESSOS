@@ -490,7 +490,7 @@ function render(){
    (!busca || (p.parceiro||'').toLowerCase().includes(busca)||(p.cliente||'').toLowerCase().includes(busca)) &&
    (st
      ? normalizarStatus(p.status)===normalizarStatus(st)
-     : normalizarStatus(p.status)!=='concluido') &&
+     : !normalizarStatus(p.status).startsWith('concluido')) &&
    (!ini||p.data>=ini) &&
    (!fim||p.data<=fim)
  );
