@@ -222,7 +222,9 @@ function render(){
  // Quando o usuário escolhe Concluído, mostra exclusivamente os concluídos.
  const list=processes.filter(p=>
    (!busca || (p.parceiro||'').toLowerCase().includes(busca)||(p.cliente||'').toLowerCase().includes(busca)) &&
-   (st ? p.status===st : p.status!=='Concluído') &&
+  (st
+  ? String(p.status || '').trim().toLowerCase() === String(st).trim().toLowerCase()
+  : String(p.status || '').trim().toLowerCase() !== 'concluído') &&
    (!ini||p.data>=ini) && (!fim||p.data<=fim)
  );
  tbody.innerHTML=list.map(p=>`<tr><td>${br(p.data)}</td><td>${esc(p.parceiro)}</td><td>${esc(p.cliente)}</td><td><span class="status ${statusClass(p.status)}">${esc(p.status)}</span></td><td class="actions"><button class="btn secondary small" onclick="editar('${p.id}')">Editar</button><button class="btn danger small" onclick="excluir('${p.id}')">Excluir</button></td></tr>`).join('');
