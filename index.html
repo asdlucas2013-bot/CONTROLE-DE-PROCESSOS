@@ -480,7 +480,7 @@ async function carregar(){
 function statusClass(s){return (statuses.find(x=>x.v===s)||{}).c||''}
 function normalizarStatus(valor){
  return String(valor||'').trim().toLocaleLowerCase('pt-BR')
-   .normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
+   .normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 }
 function render(){
  const busca=(fBusca.value||'').toLowerCase(), st=fStatus.value, ini=fIni.value, fim=fFim.value;
